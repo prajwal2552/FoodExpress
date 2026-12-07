@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Shopping Cart - FoodExpress</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<nav>
+    <h2>🍴 FoodExpress</h2>
+
+    <div>
+        <a href="/">Home</a>
+        <a href="/menu">Menu</a>
+        <a href="/cart">Cart</a>
+    </div>
+</nav>
+
+<section class="container">
+
+    <h1>🛒 Your Shopping Cart</h1>
+
+    {% if cart_items %}
+
+    <div class="cart-container">
+
+        <table class="cart-table">
+
+            <tr>
+                <th>Food Item</th>
+                <th>Price</th>
+                <th>Quantity</th>
+                <th>Subtotal</th>
+                <th>Action</th>
+            </tr>
+
+            {% for food in cart_items %}
+
+            <tr>
+                <td>{{ food.food_name }}</td>
+
+                <td>₹{{ food.price }}</td>
+
+                <td>
+                    <form class="quantity-form"
+                          method="POST"
+                          action="/update_cart/{{ food.food_id }}/decrease">
+                        <button type="submit">−</button>
+                    </form>
+
+                    {{ food.quantity }}
+
+                    <form class="quantity-form"
+                          method="POST"
+                          action="/update_cart/{{ food.food_id }}/increase">
+                        <button type="submit">+</button>
+                    </form>
+                </td>
+
+                <td>₹{{ food.subtotal }}</td>
+
+                <td>
+                    <form method="POST"
+                          action="/update_cart/{{ food.food_id }}/remove">
+
+                        <button class="remove-btn">
+                            Remove
+                        </button>
+
+                    </form>
+                </td>
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+        <div class="cart-total">
+
+            <h2>Total Bill: ₹{{ "%.2f"|format(total) }}</h2>
+
+            <a href="/menu" class="btn">
+                Continue Shopping
+            </a>
+
+            <a href="/checkout" class="btn">
+    Proceed to Checkout
+</a>
+
+        </div>
+
+    </div>
+
+    {% else %}
+
+        <h2>Your cart is empty!</h2>
+
+        <a href="/menu" class="btn">
+            Explore Menu
+        </a>
+
+    {% endif %}
+
+</section>
+
+</body>
+</html>

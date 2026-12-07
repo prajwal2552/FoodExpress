@@ -1,0 +1,10 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+.env
+.secret_key
+*.sql
+*.zip
+instance/
+.vscode/

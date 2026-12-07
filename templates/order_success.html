@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Order Successful - FoodExpress</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<nav>
+    <h2>🍴 FoodExpress</h2>
+    <div>
+        <a href="/">Home</a>
+        <a href="/menu">Menu</a>
+    </div>
+</nav>
+
+<div class="success-container">
+
+    <div class="success-icon">✓</div>
+
+    <h1>Order Placed Successfully!</h1>
+
+    <p>Thank you for ordering with FoodExpress.</p>
+
+    <h3>Order ID: {{ order_ids | join(', ') }}</h3>
+
+    <h2>Total Amount: ₹{{ "%.2f"|format(total) }}</h2>
+
+    <p>Your order has been received.</p>
+
+    <a href="/" class="btn">Back to Home</a>
+
+    <a href="/menu" class="btn">Order More</a>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Manage Orders - FoodExpress</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            background: #fff5eb;
+            font-family: Arial, sans-serif;
+            margin: 0;
+        }
+
+        .container {
+            width: 95%;
+            max-width: 1800px;
+            margin: 30px auto;
+        }
+
+        h1 {
+            color: #ff5722;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 4px 15px #00000015;
+        }
+
+        table {
+            width: 100%;
+            min-width: 1200px;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #ff5722;
+            color: white;
+            padding: 15px;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        tbody tr:hover {
+            background: #fff4eb;
+        }
+
+        td form {
+            margin: 0;
+            padding: 0;
+            background: transparent;
+            box-shadow: none;
+        }
+
+        .status-select,
+        .agent-select {
+            padding: 9px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            width: 155px;
+            background: white;
+        }
+
+        .update-btn,
+        .assign-btn {
+            display: block;
+            margin: 8px auto 0;
+            padding: 9px 15px;
+            border: none;
+            border-radius: 6px;
+            background: #ff5722;
+            color: white;
+            cursor: pointer;
+        }
+
+        .assign-btn {
+            background: #198754;
+        }
+
+        .update-btn:hover {
+            background: #e64a19;
+        }
+
+        .assign-btn:hover {
+            background: #146c43;
+        }
+
+        .back-btn {
+            display: inline-block;
+            background: #ff5722;
+            color: white;
+            padding: 12px 20px;
+            text-decoration: none;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .assigned {
+            color: #198754;
+            font-weight: bold;
+        }
+
+        .muted {
+            color: #777;
+            font-size: 13px;
+        }
+
+        .unavailable {
+            color: #b45309;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>📦 Manage Orders</h1>
+
+    <a href="{{ url_for('admin_dashboard') }}"
+       class="back-btn">
+        ← Back to Dashboard
+    </a>
+
+    <h3>Total Orders: {{ orders|length }}</h3>
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Restaurant</th>
+                    <th>Order Date</th>
+                    <th>Amount</th>
+                    <th>Order Status</th>
+                    <th>Payment Method</th>
+                    <th>Payment Status</th>
+                    <th>Delivery Status</th>
+                    <th>Delivery Agent</th>
+                    <th>Assign Agent</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+            {% for order in orders %}
+
+                <tr>
+
+                    <td>#{{ order.order_id }}</td>
+
+                    <td>{{ order.customer_name }}</td>
+
+                    <td>{{ order.restaurant_name }}</td>
+
+                    <td>{{ order.order_date }}</td>
+
+                    <td>
+                        ₹{{ "%.2f"|format(order.total_amount) }}
+                    </td>
+
+                    <!-- UPDATE ORDER STATUS -->
+
+                    <td>
+
+                        <form action="{{ url_for(
+                            'update_order_status',
+                            order_id=order.order_id
+                        ) }}" method="POST">
+
+                            <select name="order_status"
+                                    class="status-select">
+
+                                {% set transitions = {
+    'Pending': ['Pending', 'Confirmed', 'Cancelled'],
+    'Confirmed': ['Confirmed', 'Preparing'],
+    'Preparing': ['Preparing', 'Out for Delivery'],
+    'Out for Delivery': ['Out for Delivery', 'Delivered'],
+    'Delivered': ['Delivered'],
+    'Cancelled': ['Cancelled']
+} %}
+
+{% for status in transitions.get(
+    order.order_status, [order.order_status]
+) if status != 'Out for Delivery'
+    or order.delivery_status in ['Assigned', 'Picked Up'] %}
+    
+                                <option value="{{ status }}"
+                                    {% if order.order_status == status %}
+                                        selected
+                                    {% endif %}>
+
+                                    {{ status }}
+
+                                </option>
+
+                                {% endfor %}
+
+                            </select>
+
+                            <button type="submit"
+                                    class="update-btn">
+                                Update
+                            </button>
+
+                        </form>
+
+                    </td>
+
+                    <!-- PAYMENT DETAILS -->
+
+                    <td>
+                        {{ order.payment_method or 'Not recorded' }}
+                    </td>
+
+                    <td>
+    {{ order.payment_status }}
+
+    {% if order.payment_method == 'Cash'
+            and order.payment_status == 'Pending'
+            and order.order_status == 'Delivered' %}
+
+        <form action="{{ url_for('confirm_payment',
+                        order_id=order.order_id) }}"
+                method="POST"
+                onsubmit="return confirm('Confirm that cash has been collected?');">
+
+            <button type="submit"
+                        style="background-color: #198754;
+                            color: white;
+                            border: none;
+                            padding: 8px 12px;
+                            border-radius: 6px;
+                            margin-top: 8px;
+                            cursor: pointer;">
+                Confirm Payment
+            </button>
+
+        </form>
+
+    {% endif %}
+</td>
+
+                    <!-- DELIVERY DETAILS -->
+
+                    <td>
+                        {{ order.delivery_status or 'Not assigned' }}
+                    </td>
+
+                    <td>
+                        {{ order.agent_name or 'Not assigned' }}
+                    </td>
+
+                    <!-- ASSIGN DELIVERY AGENT -->
+
+                    <td>
+
+                        {% if order.delivery_status %}
+
+                            <span class="assigned">
+                                Already Assigned
+                            </span>
+
+                        {% elif order.order_status == 'Preparing' %}
+
+                            {% if agents %}
+
+                                <form action="{{ url_for(
+                                    'assign_agent',
+                                    order_id=order.order_id
+                                ) }}" method="POST">
+
+                                    <select name="agent_id"
+                                            class="agent-select"
+                                            required>
+
+                                        <option value="">
+                                            Select Agent
+                                        </option>
+
+                                        {% for agent in agents %}
+
+                                        <option value="{{ agent.agent_id }}">
+
+                                            {{ agent.agent_name }}
+
+                                        </option>
+
+                                        {% endfor %}
+
+                                    </select>
+
+                                    <button type="submit"
+                                            class="assign-btn">
+
+                                        Assign Agent
+
+                                    </button>
+
+                                </form>
+
+                            {% else %}
+
+                                <span class="unavailable">
+                                    No available agents
+                                </span>
+
+                            {% endif %}
+
+                        {% else %}
+
+                            <span class="muted">
+                                Not eligible
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+            {% else %}
+
+                <tr>
+                    <td colspan="11">
+                        No orders found.
+                    </td>
+                </tr>
+
+            {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+</body>
+</html>

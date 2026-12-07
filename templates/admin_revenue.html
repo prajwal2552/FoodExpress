@@ -1,0 +1,136 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Revenue Report - FoodExpress</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #fff5eb;
+            margin: 0;
+        }
+
+        header {
+            background: #ff5722;
+            color: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #ff5722;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            border-left: 5px solid #ff5722;
+        }
+
+        .card h3 {
+            color: #555;
+            margin-top: 0;
+        }
+
+        .card h2 {
+            font-size: 32px;
+            color: #ff5722;
+        }
+
+        .revenue {
+            border-left-color: #198754;
+        }
+
+        .revenue h2 {
+            color: #198754;
+        }
+
+        .info {
+            background: white;
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 10px;
+            color: #555;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>FoodExpress Admin</h2>
+    <a href="{{ url_for('admin_dashboard') }}">
+        Back to Dashboard
+    </a>
+</header>
+
+<div class="container">
+
+    <h1>Revenue Report</h1>
+    <p>Financial performance and payment statistics</p>
+
+    <div class="cards">
+
+        <div class="card revenue">
+            <h3>Total Revenue</h3>
+            <h2>₹{{ "%.2f"|format(revenue.total_revenue) }}</h2>
+        </div>
+
+        <div class="card">
+            <h3>Successful Payments</h3>
+            <h2>{{ revenue.successful_payments }}</h2>
+        </div>
+
+        <div class="card">
+            <h3>Average Payment</h3>
+            <h2>₹{{ "%.2f"|format(revenue.average_payment) }}</h2>
+        </div>
+
+        <div class="card">
+            <h3>Highest Payment</h3>
+            <h2>₹{{ "%.2f"|format(revenue.highest_payment) }}</h2>
+        </div>
+
+        <div class="card">
+            <h3>Lowest Payment</h3>
+            <h2>₹{{ "%.2f"|format(revenue.lowest_payment) }}</h2>
+        </div>
+
+    </div>
+
+    <div class="info">
+        <strong>Note:</strong>
+        This report includes only successful payments.
+        Pending and failed payments are excluded.
+    </div>
+
+</div>
+
+</body>
+</html>

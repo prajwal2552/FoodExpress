@@ -1,0 +1,100 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Checkout - FoodExpress</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<nav>
+    <h2>🍴 FoodExpress</h2>
+
+    <div>
+        <a href="/">Home</a>
+        <a href="/menu">Menu</a>
+        <a href="/cart">Cart</a>
+    </div>
+</nav>
+
+<section class="checkout-container">
+
+    <h1>Checkout</h1>
+
+    <form method="POST" action="/checkout">
+
+        <h2>Delivery Details</h2>
+
+        <label>Delivery Address</label>
+
+        <textarea
+            name="delivery_address"
+            placeholder="Enter your complete delivery address"
+            maxlength="255"
+            required></textarea>
+
+        <h2>Order Summary</h2>
+
+        {% for food in cart_items %}
+
+        <div class="order-summary">
+            <span>
+                {{ food.food_name }} × {{ food.quantity }}
+            </span>
+
+            <strong>₹{{ "%.2f"|format(food.subtotal) }}</strong>
+        </div>
+
+        {% endfor %}
+
+        <hr>
+
+        <div class="payment-section">
+
+            <h2>Select Payment Method</h2>
+
+            <label class="payment-option">
+                <input type="radio"
+                       name="payment_method"
+                       value="COD" checked required>
+                💵 Cash on Delivery
+            </label>
+
+            <label class="payment-option">
+                <input type="radio"
+                       name="payment_method"
+                       value="UPI">
+                📱 UPI Payment (Demo)
+            </label>
+
+            <label class="payment-option">
+                <input type="radio"
+                       name="payment_method"
+                       value="Card">
+                💳 Credit / Debit Card (Demo)
+            </label>
+
+        </div>
+
+        <h2>Total: ₹{{ "%.2f"|format(total) }}</h2>
+
+        <button type="submit" class="checkout-btn">
+            Confirm Order
+        </button>
+
+    </form>
+
+    <a href="/cart">Back to Cart</a>
+
+</section>
+
+</body>
+</html>

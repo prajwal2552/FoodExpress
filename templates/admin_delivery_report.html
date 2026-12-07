@@ -1,0 +1,285 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delivery Report - FoodExpress</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #fff5eb;
+            color: #333;
+        }
+
+        header {
+            background: #ff5722;
+            color: white;
+            padding: 25px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+
+        h1, h2 {
+            color: #ff5722;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            border-left: 5px solid #ff5722;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .card h3 {
+            color: #555;
+        }
+
+        .card h1 {
+            font-size: 34px;
+        }
+
+        .completed {
+            border-left-color: #198754;
+        }
+
+        .completed h1 {
+            color: #198754;
+        }
+
+        .report {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #ff5722;
+            color: white;
+            padding: 16px;
+        }
+
+        td {
+            padding: 18px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+        }
+
+        tr:hover {
+            background: #fff5eb;
+        }
+
+        .available {
+            color: #198754;
+            font-weight: bold;
+        }
+
+        .busy {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .progress {
+            background: #eeeeee;
+            height: 25px;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 25px;
+        }
+
+        .progress-bar {
+            background: #198754;
+            height: 100%;
+            color: white;
+            text-align: center;
+            line-height: 25px;
+        }
+
+        .agent-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .note {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 25px;
+            color: #555;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2 style="color: white;">FoodExpress Admin</h2>
+
+    <a href="{{ url_for('admin_dashboard') }}">
+        Back to Dashboard
+    </a>
+</header>
+
+<div class="container">
+
+    <h1>🛵 Delivery Agent Performance Report</h1>
+
+    <p>Monitor delivery agents, completed orders and delivery efficiency.</p>
+
+    <div class="summary">
+
+        <div class="card">
+            <h3>Total Delivery Agents</h3>
+            <h1>{{ total_agents }}</h1>
+        </div>
+
+        <div class="card">
+            <h3>Total Deliveries</h3>
+            <h1>{{ total_deliveries }}</h1>
+        </div>
+
+        <div class="card completed">
+            <h3>Completed Deliveries</h3>
+            <h1>{{ completed_deliveries }}</h1>
+        </div>
+
+        <div class="card">
+            <h3>Active Deliveries</h3>
+            <h1>{{ active_deliveries }}</h1>
+        </div>
+
+    </div>
+
+    <div class="report">
+
+        <h2>Delivery Agent Performance</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Agent ID</th>
+                    <th>Agent Name</th>
+                    <th>Availability</th>
+                    <th>Total Deliveries</th>
+                    <th>Completed</th>
+                    <th>Active</th>
+                    <th>Average Delivery Time</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for agent in agents %}
+
+                <tr>
+                    <td>{{ agent.agent_id }}</td>
+
+                    <td>{{ agent.agent_name }}</td>
+
+                    <td>
+                        <span class="{{ 'available' if agent.availability_status == 'Available' else 'busy' }}">
+                            {{ agent.availability_status }}
+                        </span>
+                    </td>
+
+                    <td>{{ agent.total_deliveries }}</td>
+
+                    <td class="available">
+                        {{ agent.completed_deliveries }}
+                    </td>
+
+                    <td>{{ agent.active_deliveries }}</td>
+
+                    <td>
+                        {% if agent.avg_delivery_minutes is not none %}
+                            {{ agent.avg_delivery_minutes }} min
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="7">No delivery agents found.</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+    </div>
+
+    <div class="report">
+
+        <h2>Delivery Completion Rate</h2>
+
+        {% for agent in agents %}
+
+            {% set rate = (agent.completed_deliveries / agent.total_deliveries * 100) if agent.total_deliveries > 0 else 0 %}
+
+            <div class="agent-label">
+                <span>{{ agent.agent_name }}</span>
+                <span>{{ "%.1f"|format(rate) }}%</span>
+            </div>
+
+            <div class="progress">
+                <div class="progress-bar"
+                        style="width: {{ rate }}%;">
+                </div>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+    <div class="note">
+        <strong>Note:</strong>
+        Average delivery time is calculated from pickup to delivery.
+        N/A indicates that delivery timestamps are unavailable.
+        Completion rate is completed deliveries divided by total assigned deliveries.
+    </div>
+
+</div>
+
+</body>
+</html>

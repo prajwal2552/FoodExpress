@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food Menu</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <nav>
+        <h2>🍴 FoodExpress</h2>
+        <div>
+            <a href="/">Home</a>
+            <a href="/menu">Menu</a>
+            <a href="/cart">
+    🛒 Cart ({{ session.get('cart', {}).values() | sum }})
+</a>
+        </div>
+    </nav>
+
+    <section class="container">
+        <h1>Our Food Menu</h1>
+
+        <div class="food-grid">
+
+            {% for food in foods %}
+            {% set bg_img = url_for('static', filename='images/' + (food.image if food.image else 'default-food.jpg')) %}
+
+            <div class="food-card" 
+                 style="background-image: linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.85)), url('{{ bg_img }}');">
+                <div class="card-content">
+                    <span class="category-badge">{{ food.category }}</span>
+                    <h2>{{ food.food_name }}</h2>
+                    <h3>₹{{ food.price }}</h3>
+                    <form action="{{ url_for('add_to_cart', food_id=food.food_id) }}"
+      method="POST">
+
+    <button type="submit" class="cart-btn">
+        🛒 Add to Cart
+    </button>
+
+</form>
+
+
+
+
+                </div>
+            </div>
+
+            {% endfor %}
+
+        </div>
+    </section>
+
+</body>
+</html>

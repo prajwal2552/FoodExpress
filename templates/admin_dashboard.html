@@ -1,0 +1,235 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard - FoodExpress</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #fff5eb;
+            color: #333;
+        }
+
+        nav {
+            background: #ff5722;
+            color: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        nav button {
+            background: white;
+            color: #ff5722;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px #00000015;
+            border-left: 5px solid #ff5722;
+        }
+
+        .card h3 {
+            color: #666;
+            margin: 0;
+        }
+
+        .card h1 {
+            color: #ff5722;
+            font-size: 32px;
+        }
+
+        .management {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .management-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px #00000015;
+        }
+
+        .management-card h2 {
+            color: #ff5722;
+            font-size: 22px;
+        }
+
+        .coming-soon {
+            color: #777;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <h2>🍴 FoodExpress Admin Panel</h2>
+
+    <form action="{{ url_for('admin_logout') }}"
+          method="POST">
+        <button type="submit">Logout</button>
+    </form>
+</nav>
+
+<div class="container">
+
+    <h1>Admin Dashboard</h1>
+
+    <p>Welcome, {{ session.get('admin_name') }}!</p>
+
+    <div class="stats">
+
+        <div class="card">
+            <h3>👥 Total Customers</h3>
+            <h1>{{ total_customers }}</h1>
+        </div>
+
+        <div class="card">
+            <h3>📦 Total Orders</h3>
+            <h1>{{ total_orders }}</h1>
+        </div>
+
+        <div class="card">
+            <h3>💰 Recorded Revenue</h3>
+            <h1>₹{{ "%.2f"|format(total_revenue) }}</h1>
+        </div>
+
+        <div class="card">
+            <h3>⏳ Pending Orders</h3>
+            <h1>{{ pending_orders }}</h1>
+        </div>
+
+        <div class="card">
+            <h3>🏪 Restaurants</h3>
+            <h1>{{ total_restaurants }}</h1>
+        </div>
+
+        <div class="card">
+            <h3>🛵 Delivery Agents</h3>
+            <h1>{{ total_agents }}</h1>
+        </div>
+
+    </div>
+
+    <h2>Management Section</h2>
+
+    <div class="management">
+
+        <div class="management-card">
+    <h2>📦 Manage Orders</h2>
+
+    <p>View and manage customer orders.</p>
+
+    <a href="{{ url_for('admin_orders') }}"
+        style="color: #ff5722; font-weight: bold;">
+        View Orders →
+    </a>
+</div>
+        <div class="management-card">
+            <h2>🍕 Manage Food Items</h2>
+            <p>Add, update and remove food items.</p>
+            <span class="coming-soon">Coming Soon</span>
+        </div>
+
+        
+<div class="management-card">
+
+    <h2>🛵 Manage Deliveries</h2>
+
+    <p>Assign agents and track deliveries.</p>
+
+<a href="{{ url_for('admin_delivery_report') }}"
+        style="display: inline-block;
+                background-color: #198754;
+                color: white;
+                padding: 12px 18px;
+                text-decoration: none;
+                border-radius: 8px;
+                font-weight: bold;">s
+
+        📊 Delivery Report
+
+    </a>
+
+</div>
+
+        <div class="management-card">
+            <h2>👥 Manage Customers</h2>
+            <p>View registered customers.</p>
+            <span class="coming-soon">Coming Soon</span>
+        </div>
+
+        <div class="management-card">
+
+    <h2>📊 Sales Reports</h2>
+
+    <p>Analyse sales and revenue.</p>
+
+<a href="{{ url_for('admin_revenue') }}"
+            style="display: block;
+                background-color: #198754;
+                color: white;
+                padding: 12px;
+                text-align: center;
+                text-decoration: none;
+                border-radius: 8px;
+                margin-bottom: 10px;
+                font-weight: bold;">
+
+        Revenue Report
+
+    </a>
+
+<a href="{{ url_for('admin_restaurant_sales') }}"
+            style="display: block;
+                background-color: #ff5722;
+                color: white;
+                padding: 12px;
+                text-align: center;
+                text-decoration: none;
+                border-radius: 8px;
+                font-weight: bold;">
+
+        Restaurant Sales Report
+
+    </a>
+
+</div>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FoodExpress - Online Food Ordering</title>
+
+    <link rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <nav>
+    <h2>🍴 FoodExpress</h2>
+    <a href="{{ url_for('admin_login') }}">Admin Login</a>
+
+    <div>
+        <a href="/">Home</a>
+        <a href="/menu">Menu</a>
+        {% if session.get('customer_id') %}
+    <a href="/my_orders">My Orders</a>
+{% endif %}
+
+        {% if session.get('customer_id') %}
+
+            <span>
+                Welcome, {{ session.get('customer_name') }}
+            </span>
+
+            <form action="/logout" method="POST"
+                style="display:inline;">
+                <button type="submit">Logout</button>
+            </form>
+
+        {% else %}
+
+            <a href="/login">Login</a>
+            <a href="/register">Register</a>
+
+        {% endif %}
+    </div>
+</nav>
+
+    <section class="hero">
+
+        <h1>Delicious Food, Delivered!</h1>
+
+        <p>Order your favourite food from your favourite restaurants.</p>
+
+        <a href="/menu" class="btn">Explore Menu</a>
+
+    </section>
+
+    <section class="container">
+
+        <h2>Why Choose FoodExpress?</h2>
+
+        <div class="food-grid">
+
+            <!-- Card 1 -->
+            <div class="food-card" 
+                 style="background-image: linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.75)), url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800'); 
+                        background-size: cover; 
+                        background-position: center; 
+                        color: #ffffff; 
+                        padding: 24px; 
+                        border-radius: 12px;">
+                <h2>🍕 Fresh Food</h2>
+                <p>Enjoy delicious food from our restaurants.</p>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="food-card" 
+                 style="background-image: linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.75)), url('https://images.unsplash.com/photo-1526367790999-0150786686a2?w=800'); 
+                        background-size: cover; 
+                        background-position: center; 
+                        color: #ffffff; 
+                        padding: 24px; 
+                        border-radius: 12px;">
+                <h2>🚀 Fast Delivery</h2>
+                <p>Get your favourite food delivered to your doorstep.</p>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="food-card" 
+                 style="background-image: linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.75)), url('https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=800'); 
+                        background-size: cover; 
+                        background-position: center; 
+                        color: #ffffff; 
+                        padding: 24px; 
+                        border-radius: 12px;">
+                <h2>💳 Easy Ordering</h2>
+                <p>Browse the menu and order your favourite meals.</p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <footer>
+        <p>© 2026 FoodExpress | DBMS Mini Project</p>
+    </footer>
+
+</body>
+</html>

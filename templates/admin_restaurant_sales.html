@@ -1,0 +1,226 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Restaurant Sales - FoodExpress</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #fff5eb;
+            margin: 0;
+        }
+
+        header {
+            background: #ff5722;
+            color: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        h1, h2 {
+            color: #ff5722;
+        }
+
+        header h2 {
+            color: white;
+        }
+
+        .report-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #ff5722;
+            color: white;
+            padding: 16px;
+        }
+
+        td {
+            padding: 18px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+        }
+
+        tr:hover {
+            background: #fff5eb;
+        }
+
+        .revenue {
+            color: #198754;
+            font-weight: bold;
+        }
+
+        .bar-background {
+            background: #eeeeee;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 25px;
+        }
+
+        .bar {
+            background: #ff5722;
+            height: 30px;
+            border-radius: 8px;
+        }
+
+        .bar-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .note {
+            color: #666;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>FoodExpress Admin</h2>
+
+    <a href="{{ url_for('admin_dashboard') }}">
+        Back to Dashboard
+    </a>
+</header>
+
+<div class="container">
+
+    <h1>📊 Restaurant Sales Report</h1>
+
+    <p>Analyse restaurant-wise sales and order performance.</p>
+
+    <div class="report-card">
+
+        <h2>Restaurant Performance</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Restaurant</th>
+                    <th>Total Orders</th>
+                    <th>Delivered</th>
+                    <th>Cancelled</th>
+                    <th>Total Revenue</th>
+                    <th>Average Payment</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for restaurant in sales %}
+
+                <tr>
+                    <td>{{ loop.index }}</td>
+
+                    <td>{{ restaurant.restaurant_name }}</td>
+
+                    <td>{{ restaurant.total_orders }}</td>
+
+                    <td>{{ restaurant.delivered_orders }}</td>
+
+                    <td>{{ restaurant.cancelled_orders }}</td>
+
+                    <td class="revenue">
+                        ₹{{ "%.2f"|format(restaurant.total_revenue) }}
+                    </td>
+
+                    <td>
+                        ₹{{ "%.2f"|format(restaurant.average_payment) }}
+                    </td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="7">No restaurant data available.</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+    </div>
+
+    <div class="report-card">
+
+        <h2>Restaurant Revenue Comparison</h2>
+
+        {% if sales %}
+
+            {% set max_revenue = sales[0].total_revenue %}
+
+            {% for restaurant in sales %}
+
+                <div class="bar-label">
+
+                    <span>
+                        {{ restaurant.restaurant_name }}
+                    </span>
+
+                    <span class="revenue">
+                        ₹{{ "%.2f"|format(restaurant.total_revenue) }}
+                    </span>
+
+                </div>
+
+                <div class="bar-background">
+
+                    <div class="bar"
+                         style="width: {{ (restaurant.total_revenue / max_revenue * 100) if max_revenue > 0 else 0 }}%;">
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p>No revenue data available.</p>
+
+        {% endif %}
+
+    </div>
+
+    <p class="note">
+        Note: Revenue includes only successful payments.
+        Pending and failed payments are excluded.
+    </p>
+
+</div>
+
+</body>
+</html>

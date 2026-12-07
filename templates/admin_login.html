@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Login - FoodExpress</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            background: #fff5eb;
+            font-family: Arial, sans-serif;
+        }
+
+        .admin-container {
+            max-width: 400px;
+            margin: 80px auto;
+            padding: 35px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px #00000015;
+            text-align: center;
+        }
+
+        .admin-container h1 {
+            color: #ff5722;
+        }
+
+        .admin-container input {
+            width: 100%;
+            padding: 14px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-sizing: border-box;
+        }
+
+        .admin-container button {
+            width: 100%;
+            padding: 14px;
+            background: #ff5722;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .admin-container button:hover {
+            background: #e64a19;
+        }
+
+        .error {
+            color: red;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #ff5722;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="admin-container">
+
+        <h1>🍴 FoodExpress</h1>
+
+        <h2>Admin Login</h2>
+
+        <p>Administrator Access Only</p>
+
+        {% if error %}
+            <p class="error">{{ error }}</p>
+        {% endif %}
+
+        <form action="{{ url_for('admin_login') }}"
+              method="POST">
+
+            <input type="email"
+                   name="email"
+                   placeholder="Enter admin email"
+                   autocomplete="username"
+                   required>
+
+            <input type="password"
+                   name="password"
+                   placeholder="Enter admin password"
+                   autocomplete="current-password"
+                   required>
+
+            <button type="submit">
+                Admin Login
+            </button>
+
+        </form>
+
+        <a href="/" class="back-link">
+            Back to Home
+        </a>
+
+    </div>
+
+</body>
+</html>

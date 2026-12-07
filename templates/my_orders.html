@@ -1,0 +1,182 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>My Orders - FoodExpress</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .orders-container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .order-card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px #00000015;
+        }
+
+        .order-card h2 {
+            color: #ff5722;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 8px 15px;
+            background: #fff0d5;
+            color: #a65c00;
+            border-radius: 20px;
+        }
+
+        .amount {
+            color: #ff5722;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .delivery-details {
+            background: #f5f8ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 4px solid #2196f3;
+        }
+
+        .delivery-details h3 {
+            color: #1976d2;
+            margin-top: 0;
+        }
+
+        .delivery-status {
+            display: inline-block;
+            background: #e8f5e9;
+            color: #218838;
+            padding: 8px 15px;
+            border-radius: 20px;
+        }
+
+        .waiting {
+            background: #fff3e0;
+            color: #e65100;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <h2>🍴 FoodExpress</h2>
+
+    <div>
+        <a href="/">Home</a>
+        <a href="/menu">Menu</a>
+        <a href="/cart">Cart</a>
+        <a href="/my_orders">My Orders</a>
+    </div>
+</nav>
+
+<section class="orders-container">
+
+    <h1>My Orders</h1>
+
+    {% for order in orders %}
+
+    <div class="order-card">
+
+        <h2>Order #{{ order.order_id }}</h2>
+
+        <p>
+            <strong>Restaurant:</strong>
+            {{ order.restaurant_name }}
+        </p>
+
+        <p>
+            <strong>Order Date:</strong>
+            {{ order.order_date }}
+        </p>
+
+        <p>
+            <strong>Order Status:</strong>
+            <span class="status">
+                {{ order.order_status }}
+            </span>
+        </p>
+
+        <p>
+            <strong>Payment Method:</strong>
+            {{ order.payment_method or 'Not recorded' }}
+        </p>
+
+        <p>
+            <strong>Payment Status:</strong>
+            {{ order.payment_status or 'Not recorded' }}
+        </p>
+
+        {% if order.agent_name %}
+
+        <div class="delivery-details">
+
+            <h3>🛵 Delivery Details</h3>
+
+            <p>
+                <strong>Delivery Agent:</strong>
+                {{ order.agent_name }}
+            </p>
+
+            <p>
+                <strong>Contact Number:</strong>
+                {{ order.agent_phone }}
+            </p>
+
+            <p>
+                <strong>Vehicle Number:</strong>
+                {{ order.vehicle_number }}
+            </p>
+
+            <p>
+                <strong>Delivery Status:</strong>
+                <span class="delivery-status">
+                    {{ order.delivery_status }}
+                </span>
+            </p>
+
+        </div>
+
+        {% else %}
+
+        <div class="waiting">
+            ⏳ Delivery agent not assigned yet.
+        </div>
+
+        {% endif %}
+
+        <p class="amount">
+            ₹{{ "%.2f"|format(order.total_amount) }}
+        </p>
+
+    </div>
+
+    {% else %}
+
+        <h2>No orders found.</h2>
+        <a href="/menu">Order Food Now</a>
+
+    {% endfor %}
+
+</section>
+
+</body>
+</html>
